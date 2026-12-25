@@ -4,6 +4,7 @@ services:
   app:
     image: davismariotti/campalert:latest
     restart: unless-stopped
+    init: true
     profiles: [app]
     env_file: .env.prod
     environment:
@@ -15,9 +16,9 @@ services:
       # on OOM is there to tell an undersized cap apart from a leak the next time it happens.
       JAVA_TOOL_OPTIONS: "-XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=64m -Xmx256m -Xms64m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      test: ["CMD-SHELL", "curl -sf --max-time 8 http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
       interval: 10s
-      timeout: 5s
+      timeout: 10s
       retries: 12
       start_period: 60s
     networks:
